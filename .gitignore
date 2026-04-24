@@ -1,0 +1,27 @@
+# Maven
+target/
+
+# IDE
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Allure
+allure-results/
+allure-report/
+.allure/
+
+# SQLite
+*.db
+
+# jqwik
+.jqwik-database
+
+# Logs
+*.log

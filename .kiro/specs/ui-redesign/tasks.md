@@ -1,0 +1,277 @@
+# Implementierungsplan: UI-Redesign
+
+## Übersicht
+
+Das bestehende Angular 21 Frontend wird visuell überarbeitet, um das Design des React-Klick-Dummys zu übernehmen. Die Implementierung erfolgt inkrementell: zuerst Design-System-Grundlagen (Tokens, Fonts), dann Shared UI-Komponenten, anschließend Redesign der bestehenden Screens, und zuletzt die zwei neuen Screens (Estimator-View, Consolidation-View). Backend-Services bleiben unverändert.
+
+## Tasks
+
+- [x] 1. Design-System-Grundlagen und globale Styles einrichten
+  - [x] 1.1 `frontend/src/styles.scss` erweitern: DM Sans und DM Mono Fonts einbinden (Google Fonts oder lokal), Font-Family auf `'DM Sans'` als primäre UI-Schrift und `'DM Mono'` für numerische Werte umstellen, Border-Tokens (`--color-border`, `--color-border-hover`) und Border-Radius-Tokens (`--radius-input: 8px`, `--radius-card: 10px`, `--radius-modal: 12px`, `--radius-login-card: 14px`, `--radius-badge: 20px`) als CSS Custom Properties definieren
+    - _Requirements: 1.1, 1.2, 1.3_
+  - [x] 1.2 Smoke-Tests für Design-System-Grundlagen schreiben
+    - Prüfen, dass alle CSS Custom Properties definiert sind
+    - Prüfen, dass DM Sans und DM Mono konfiguriert sind
+    - Prüfen, dass Border-Radius-Tokens korrekte Werte haben
+    - _Requirements: 1.1, 1.2, 1.3_
+  - [x] 1.3 Property-Test für Farbkontrast-Compliance schreiben
+    - **Property 13: Farbkontrast-Compliance**
+    - **Validates: Requirements 11.4**
+
+- [x] 2. Shared UI-Komponenten erstellen (Teil 1: Basis-Primitiven)
+  - [x] 2.1 `BadgeComponent` erstellen in `frontend/src/app/shared/components/badge.component.ts`
+    - Inputs: `status: string`, `small: boolean = false`
+    - Farb-Mapping gemäß STATUS_META (Neu: #78909C, In Schätzung: #FFA000, Geschätzt: #1CB4C6, Abgeschlossen: #B2D34A, Offen: #78909C, In Bearbeitung: #FFA000)
+    - Farbpunkt + Text, kompakte Variante bei `small=true`
+    - _Requirements: 2.1_
+  - [x] 2.2 Property-Test für Badge Status-Farb-Mapping schreiben
+    - **Property 1 (Badge-Teil): Design-System-Komponenten-Stil-Mapping**
+    - **Validates: Requirements 2.1**
+  - [x] 2.3 `ButtonComponent` erstellen in `frontend/src/app/shared/components/button.component.ts`
+    - Inputs: `variant`, `size`, `disabled`, `fullWidth`
+    - Varianten: primary, secondary, ghost, danger, teal, lime, amber mit korrekten Styles
+    - Content Projection für Label
+    - _Requirements: 2.2_
+  - [x] 2.4 Property-Test für Button Varianten-Styling schreiben
+    - **Property 1 (Button-Teil): Design-System-Komponenten-Stil-Mapping**
+    - **Validates: Requirements 2.2**
+  - [x] 2.5 `InputComponent`, `TextareaComponent`, `NumericInputComponent` erstellen in `frontend/src/app/shared/components/`
+    - Dark-Theme-Styling, Focus-State mit orangefarbenem Border
+    - NumericInput: `min=0`, `step=0.5`, zentrierter Text, DM Mono Font
+    - _Requirements: 2.3_
+  - [x] 2.6 `FieldComponent` erstellen in `frontend/src/app/shared/components/field.component.ts`
+    - Inputs: `label`, `required`, `hint`
+    - Uppercase-Label, Required-Indikator (*), Content Projection
+    - _Requirements: 2.4_
+  - [x] 2.7 Property-Test für Field Label-Rendering schreiben
+    - **Property 2: Field-Komponente Label-Rendering**
+    - **Validates: Requirements 2.4**
+
+- [x] 3. Shared UI-Komponenten erstellen (Teil 2: Zusammengesetzte Komponenten)
+  - [x] 3.1 `ModalComponent` erstellen in `frontend/src/app/shared/components/modal.component.ts`
+    - Inputs: `title`, `width = 480`
+    - Semi-transparenter Overlay, Close-Button, Content Projection
+    - Klick auf Overlay schließt Modal, `aria-modal="true"`
+    - _Requirements: 2.5_
+  - [x] 3.2 `ConfirmDialogComponent` erstellen in `frontend/src/app/shared/components/confirm-dialog.component.ts`
+    - Inputs: `message`, `danger`
+    - Erweitert Modal mit Nachricht, Abbrechen- und Bestätigen-Button
+    - Ersetzt bestehende `bestaetigungsdialog.component.ts`
+    - _Requirements: 2.6_
+  - [x] 3.3 `CardComponent` erstellen in `frontend/src/app/shared/components/card.component.ts`
+    - Inputs: `clickable`
+    - Background `--color-bg-secondary`, Border-Radius 10px, Hover-Effekt bei `clickable=true`
+    - _Requirements: 2.8_
+  - [x] 3.4 `TabsComponent` erstellen in `frontend/src/app/shared/components/tabs.component.ts`
+    - Inputs: `tabs: TabDefinition[]`, `activeTab: string`
+    - Aktiver Tab mit orangefarbenem unteren Rand
+    - _Requirements: 2.9_
+  - [x] 3.5 Property-Test für Tabs Active-Indicator schreiben
+    - **Property 4: Tabs Active-Indicator**
+    - **Validates: Requirements 2.9**
+  - [x] 3.6 `ProgressBarComponent` erstellen in `frontend/src/app/shared/components/progress-bar.component.ts`
+    - Inputs: `value`, `total`, `color`
+    - Farblogik: lime bei 100%, amber bei teilweise, tertiary bei 0%
+    - _Requirements: 2.10_
+  - [x] 3.7 Property-Test für ProgressBar Berechnung schreiben
+    - **Property 5: ProgressBar Berechnung**
+    - **Validates: Requirements 2.10**
+  - [x] 3.8 `BannerComponent` erstellen in `frontend/src/app/shared/components/banner.component.ts`
+    - Inputs: `type: 'info' | 'warn' | 'success' | 'error'`
+    - Icon und Farbschema pro Typ, Content Projection
+    - _Requirements: 2.11_
+  - [x] 3.9 Property-Test für Banner Typ-Styling schreiben
+    - **Property 1 (Banner-Teil): Design-System-Komponenten-Stil-Mapping**
+    - **Validates: Requirements 2.11**
+  - [x] 3.10 `EmptyStateComponent` erstellen in `frontend/src/app/shared/components/empty-state.component.ts`
+    - Inputs: `icon`, `title`, `subtitle`
+    - Content Projection für optionalen Action-Button
+    - _Requirements: 2.12_
+
+- [x] 4. Shared UI-Komponenten erstellen (Teil 3: Topbar mit Breadcrumbs)
+  - [x] 4.1 `TopbarComponent` erstellen in `frontend/src/app/shared/components/topbar.component.ts`
+    - Inputs: `breadcrumbs: BreadcrumbItem[]`, `userName`, `minimal`
+    - Logo (oranges Quadrat mit "S"), Breadcrumb-Navigation, User-Avatar, Logout-Button
+    - Klick auf Logo navigiert zum Dashboard
+    - Minimale Variante für Invite/Estimator-Ansicht
+    - _Requirements: 2.7, 9.2, 9.3, 9.4_
+  - [x] 4.2 Property-Test für Topbar Breadcrumb-Rendering schreiben
+    - **Property 3: Topbar Breadcrumb-Rendering**
+    - **Validates: Requirements 2.7**
+
+- [x] 5. Checkpoint – Shared UI-Komponenten validieren
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 6. Login-Screen Redesign
+  - [x] 6.1 `frontend/src/app/features/auth/login/login.component.ts` überarbeiten
+    - Neues Layout: Zentrierte Card mit Logo (oranges Quadrat "S"), App-Name "Schätztool", Subtitle "IT-Projekt-Aufwandsschätzungen"
+    - Shared Components verwenden: Field, Input, Button
+    - "Passwort vergessen?"-Link in Teal
+    - Full-Width Primary Button "Anmelden" / "Anmelden …" (Loading)
+    - Divider + Hinweis "Schätzer? Direkt per Invite-Link →"
+    - Footer "© 2026 Schätztool · MVP v1.0"
+    - Fehlermeldung innerhalb der Card bei Auth-Fehler
+    - Bestehende AuthService-Integration beibehalten
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
+  - [x] 6.2 Unit-Tests für Login-Screen schreiben
+    - Rendering-Tests: Logo, Formular, Fehlermeldung, Loading-State, Invite-Link
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
+
+- [x] 7. Dashboard-Screen Redesign (ProjekteComponent)
+  - [x] 7.1 `frontend/src/app/features/projekte/projekte.component.ts` überarbeiten
+    - Topbar mit Breadcrumb "Projekte" einbinden
+    - Page-Header: "Meine Projekte", Subtitle mit Projekt-/SA-Anzahl, Button "+ Neues Projekt"
+    - Grid-Layout mit Card-Komponenten für Projekte (Name, Kunde in Teal, Datum in DM Mono, trunkierte Beschreibung max 95 Zeichen, SA-Anzahl, Status-Badges)
+    - Dashed-Border "Neues Projekt"-Tile am Ende des Grids
+    - Modal für Projekt-Erstellung mit Field/Input/Textarea
+    - Bestehende ProjektService-Integration beibehalten
+    - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
+  - [x] 7.2 `frontend/src/app/features/projekte/projekt-dialog.component.ts` überarbeiten
+    - Shared Modal, Field, Input, Textarea, Button Komponenten verwenden
+    - _Requirements: 4.6_
+  - [x] 7.3 Property-Test für Beschreibungs-Trunkierung schreiben
+    - **Property 6: Beschreibungs-Trunkierung**
+    - **Validates: Requirements 4.4**
+  - [x] 7.4 Unit-Tests für Dashboard-Screen schreiben
+    - Rendering-Tests: Grid, Cards, Modal, Navigation, EmptyState
+    - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
+
+- [x] 8. Project-Detail-Screen Redesign (SchaetzanforderungenComponent)
+  - [x] 8.1 `frontend/src/app/features/schaetzanforderungen/schaetzanforderungen.component.ts` überarbeiten
+    - Topbar mit Breadcrumbs "Projekte > {Projektname}"
+    - Header-Card: Kundenname (uppercase, teal), Projektname, Beschreibung, Erstelldatum, SA-Anzahl
+    - SA-Liste sortiert nach Status-Priorität (In Schätzung > Geschätzt > Neu > Abgeschlossen)
+    - Jede SA: Name, Datum, Badge, "Öffnen"-Button, Delete-Button
+    - EmptyState bei leerer Liste
+    - Modal für neue SA, ConfirmDialog für Löschen
+    - Bestehende Service-Integration beibehalten
+    - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6_
+  - [x] 8.2 `frontend/src/app/features/schaetzanforderungen/schaetzanforderung-dialog.component.ts` überarbeiten
+    - Shared Modal, Field, Input, Button Komponenten verwenden
+    - _Requirements: 5.5_
+  - [x] 8.3 Property-Test für SA-Listen-Sortierung schreiben
+    - **Property 7: SA-Listen-Sortierung nach Status-Priorität**
+    - **Validates: Requirements 5.3**
+  - [x] 8.4 Unit-Tests für Project-Detail-Screen schreiben
+    - Rendering-Tests: Header-Card, SA-Liste, EmptyState, Sortierung
+    - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6_
+
+- [x] 9. Checkpoint – Bestehende Screens validieren
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 10. Estimation-Detail-Screen Redesign (SchaetzanforderungDetailComponent)
+  - [x] 10.1 `frontend/src/app/features/schaetzanforderungen/schaetzanforderung-detail.component.ts` überarbeiten
+    - Topbar mit Breadcrumbs "Projekte > {Projektname} > {SA-Name}"
+    - Header: SA-Name, Badge, Erstelldatum, kontextsensitive Action-Buttons
+    - Tabs-Komponente: "Anforderungen", "Schätzer", "Status & Fortschritt" (3. Tab nur wenn Status ≠ NEU)
+    - Tab "Anforderungen": Gruppen als klappbare Card-Sektionen, Gruppen-/Anforderungs-CRUD im Status NEU
+    - Tab "Schätzer": Info-Banner + E-Mail-Liste + Eingabefeld (NEU), Avatar + ProgressBar + Badge (andere Status)
+    - Tab "Status & Fortschritt": 3 Summary-Cards (Abgeschlossen, In Bearbeitung, Offen) + Schätzer-Tabelle
+    - Status-abhängige Buttons: "Schätzung starten" (NEU), "Schätzung beenden" + "Schätzer-Ansicht" (IN_SCHAETZUNG), "Konsolidierung starten" (GESCHAETZT), "Excel-Export" + "Ergebnis anzeigen" (ABGESCHLOSSEN)
+    - Bestehende SchaetzanforderungService-Integration beibehalten
+    - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 6.12_
+  - [x] 10.2 Dialog-Komponenten überarbeiten: `gruppe-dialog.component.ts`, `anforderung-dialog.component.ts`, `schaetzer-dialog.component.ts`
+    - Shared Modal, Field, Input, Textarea, Button Komponenten verwenden
+    - _Requirements: 6.9, 6.10_
+  - [x] 10.3 Property-Test für Status-abhängige UI-Steuerung schreiben
+    - **Property 8: Status-abhängige UI-Steuerung**
+    - **Validates: Requirements 6.2, 6.4**
+  - [x] 10.4 Property-Test für Schätzer-Status-Zusammenfassung schreiben
+    - **Property 9: Schätzer-Status-Zusammenfassung**
+    - **Validates: Requirements 6.12**
+  - [x] 10.5 Unit-Tests für Estimation-Detail-Screen schreiben
+    - Tab-Rendering, Dialog-Interaktionen, Status-Buttons
+    - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 6.12_
+
+- [x] 11. Estimator-View erstellen (neuer Screen)
+  - [x] 11.1 `frontend/src/app/features/schaetzanforderungen/schaetzer-ansicht.component.ts` erstellen
+    - Minimaler Header: Logo, Schätzer-E-Mail, Zurück-Button
+    - Header-Sektion: "Schätzdurchführung", SA-Name, ProgressBar, "{n} von {total} geschätzt"
+    - Info-Banner: Hinweis zur PT-Schätzung
+    - Gruppen mit Anforderungen: Gruppenname, Beschreibung, Gruppensumme PT
+    - Pro Anforderung: Name, Beschreibung, NumericInput (PT), Textarea (Kommentar)
+    - Sticky Bottom-Bar: Gesamtaufwand, "Zwischenspeichern" (ghost), "Schätzung abschließen ✓" (lime)
+    - Modal-Warnung bei unvollständiger Schätzung
+    - Erfolgsscreen nach Abschluss
+    - Datenquelle: SchaetzdurchfuehrungService (bestehend)
+    - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8_
+  - [x] 11.2 Property-Test für PT-Summenberechnung schreiben
+    - **Property 10: PT-Summenberechnung**
+    - **Validates: Requirements 7.4, 7.6**
+  - [x] 11.3 Unit-Tests für Estimator-View schreiben
+    - Formular-Rendering, Submission-Flow, Erfolgsscreen, Sticky-Bar
+    - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8_
+
+- [x] 12. Consolidation-View erstellen (neuer Screen)
+  - [x] 12.1 `frontend/src/app/features/schaetzanforderungen/konsolidierung.component.ts` erstellen
+    - Topbar mit Breadcrumbs "Projekte > {Projektname} > {SA-Name} > Konsolidierung"
+    - Header: "Konsolidierung", SA-Name, Schätzer-Anzahl, "Excel-Export"-Button, "Schätzanforderung abschließen"-Button (lime)
+    - Tabelle pro Gruppe: Anforderungsname, Spalte pro Schätzer (PT in DM Mono, Kommentare in italic purple), Min/Ø/Max in Teal, Final-Spalte
+    - NumericInput in Final-Spalte (editierbar wenn nicht abgeschlossen), Read-Only in Lime (wenn abgeschlossen)
+    - Gruppensummen-Zeile, Gesamtsummen-Zeile
+    - ConfirmDialog bei "Abschließen"
+    - Erfolgs-Banner nach Abschluss
+    - Datenquelle: SchaetzanforderungService.konsolidierung() (bestehend)
+    - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9_
+  - [x] 12.2 Property-Test für Min/Ø/Max-Berechnung schreiben
+    - **Property 11: Min/Ø/Max-Berechnung**
+    - **Validates: Requirements 8.3**
+  - [x] 12.3 Property-Test für Konsolidierungs-Summen schreiben
+    - **Property 12: Konsolidierungs-Summen**
+    - **Validates: Requirements 8.7**
+  - [x] 12.4 Unit-Tests für Consolidation-View schreiben
+    - Tabellen-Rendering, Read-Only vs. Editierbar, Summen, ConfirmDialog
+    - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9_
+
+- [x] 13. Routing-Erweiterungen und Navigation verdrahten
+  - [x] 13.1 `frontend/src/app/app.routes.ts` erweitern
+    - Neue Route: `/schaetzanforderungen/:id/schaetzer-ansicht` → SchaetzerAnsichtComponent
+    - Neue Route: `/schaetzanforderungen/:id/konsolidierung` → KonsolidierungComponent
+    - Beide mit `authGuard`
+    - _Requirements: 9.1_
+  - [x] 13.2 Navigation in bestehenden Screens verdrahten
+    - Estimation-Detail: "Schätzer-Ansicht"-Button navigiert zu `/schaetzanforderungen/:id/schaetzer-ansicht`
+    - Estimation-Detail: "Konsolidierung starten" / "Ergebnis anzeigen" navigiert zu `/schaetzanforderungen/:id/konsolidierung`
+    - Topbar: Logo-Klick → Dashboard, Breadcrumbs klickbar, Abmelden → Login
+    - _Requirements: 9.2, 9.3, 9.4_
+  - [x] 13.3 Unit-Tests für Routing schreiben
+    - Prüfen, dass neue Routen registriert sind
+    - Prüfen, dass Navigation korrekt funktioniert
+    - _Requirements: 9.1, 9.2, 9.3, 9.4_
+
+- [x] 14. Invite-Komponente Redesign
+  - [x] 14.1 `frontend/src/app/features/invite/invite.component.ts` überarbeiten
+    - Topbar (minimal): Logo + Schätzer-E-Mail, ohne Breadcrumbs
+    - Shared Components verwenden: Card, Field, NumericInput, Textarea, Badge, ProgressBar, Banner
+    - Gruppenstruktur mit Gruppen-Header (Name, Beschreibung, Gruppensumme PT)
+    - Sticky Bottom-Bar mit Gesamtaufwand und Action-Buttons (wie Estimator-View)
+    - _Requirements: 10.1, 10.2, 10.3, 10.4_
+  - [x] 14.2 Unit-Tests für Invite-Komponente schreiben
+    - Rendering-Tests: Topbar minimal, Gruppenstruktur, Sticky-Bar
+    - _Requirements: 10.1, 10.2, 10.3, 10.4_
+
+- [x] 15. Responsive Verhalten und Barrierefreiheit sicherstellen
+  - [x] 15.1 Responsive Anpassungen in allen Screens und Shared Components
+    - Viewport-Unterstützung 360px–1920px
+    - Grid-Breakpoints, flexible Layouts, Overflow-Handling
+    - _Requirements: 11.1_
+  - [x] 15.2 ARIA-Attribute und Keyboard-Navigation in allen Komponenten prüfen und ergänzen
+    - `role`, `aria-label`, `aria-modal`, `aria-live` auf interaktiven Elementen, Dialogen, Statusmeldungen
+    - Keyboard-Navigation: Cards, Buttons, Tabs, Modal-Close, Formular-Inputs
+    - _Requirements: 11.2, 11.3_
+  - [x] 15.3 Unit-Tests für Barrierefreiheit schreiben
+    - ARIA-Attribute prüfen, Keyboard-Navigation testen
+    - _Requirements: 11.2, 11.3, 11.4_
+
+- [x] 16. Finale Checkpoint – Alle Tests und Integration validieren
+  - Ensure all tests pass, ask the user if questions arise.
+
+## Hinweise
+
+- Tasks mit `*` sind optional und können für ein schnelleres MVP übersprungen werden
+- Jeder Task referenziert spezifische Requirements für Nachverfolgbarkeit
+- Checkpoints stellen inkrementelle Validierung sicher
+- Property-Tests validieren universelle Korrektheitseigenschaften mit fast-check
+- Unit-Tests validieren spezifische Beispiele und Randfälle
+- Allure Reporting wird für alle Tests konfiguriert (gemäß Test-Standards)
+- Backend-Services und API-Anbindung bleiben vollständig unverändert
